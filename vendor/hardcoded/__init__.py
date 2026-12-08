@@ -1,0 +1,53 @@
+"""Pure hardcoded keyframe & analytical inverse-kinematics quadruped controller (zero learning)."""
+
+from hardcoded.kinematics import (
+    STAND_FEET_BODY,
+    STAND_FEET_WORLD,
+    STAND_TRUNK_Z,
+    all_feet_fk_body,
+    is_target_reachable,
+    leg_fk_body,
+    leg_ik_body,
+    solve_body_ik,
+)
+from hardcoded.robot_spec import (
+    BEHAVIOR_JOINT_HIGH,
+    BEHAVIOR_JOINT_LOW,
+    JOINT_LABELS,
+    LEG_NAMES,
+    SERVO_JOINT_HIGH,
+    SERVO_JOINT_LOW,
+    STAND_CTRL_RAD,
+    STAND_LEG_ANGLES,
+    QuadrupedPhysics,
+    clamp_behavior_rad,
+    clamp_servo_rad,
+    mirror_joint_targets,
+    rad_to_servo_deg,
+    servo_deg_to_rad,
+)
+
+__all__ = [
+    "BEHAVIOR_JOINT_HIGH",
+    "BEHAVIOR_JOINT_LOW",
+    "JOINT_LABELS",
+    "LEG_NAMES",
+    "QuadrupedPhysics",
+    "SERVO_JOINT_HIGH",
+    "SERVO_JOINT_LOW",
+    "STAND_CTRL_RAD",
+    "STAND_FEET_BODY",
+    "STAND_FEET_WORLD",
+    "STAND_LEG_ANGLES",
+    "STAND_TRUNK_Z",
+    "all_feet_fk_body",
+    "clamp_behavior_rad",
+    "clamp_servo_rad",
+    "is_target_reachable",
+    "leg_fk_body",
+    "leg_ik_body",
+    "mirror_joint_targets",
+    "rad_to_servo_deg",
+    "servo_deg_to_rad",
+    "solve_body_ik",
+]
