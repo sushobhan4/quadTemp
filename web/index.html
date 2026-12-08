@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Exact Hardcoded Control Studio · Zero-ML Sliders &amp; 3D Speed Telemetry</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to workspace</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-row">
+        <h1>Exact Hardcoded Control Studio</h1>
+        <span id="regime-pill" class="pill accent">2-BEAT TROT</span>
+        <span id="preset-pill" class="pill mono">manual</span>
+        <span class="pill muted">Zero ML · Sensor-Only (32-dim obs)</span>
+      </div>
+      <p class="subtitle">Full Slider Controller · Gait Frequency (`0.60–2.00 Hz`) · Live Linear &amp; Angular Speed Telemetry</p>
+    </div>
+
+    <div class="top-actions">
+      <p id="status-msg" role="status" aria-live="polite" class="status-msg"></p>
+      <button id="btn-play" type="button" class="btn primary">Pause Sim</button>
+      <button id="btn-step" type="button" class="btn ghost">Step +20ms</button>
+      <button id="btn-reset" type="button" class="btn ghost">Reset Pose</button>
+      <button id="btn-showcase" type="button" class="btn secondary" aria-pressed="false">Auto Showcase (17)</button>
+    </div>
+  </header>
+
+  <main id="main-content" class="workspace-grid" tabindex="-1">
+    <!-- LEFT RAIL: ALL INTERACTIVE SLIDERS & CONTROLLERS -->
+    <aside class="rail" aria-label="Motion, gait frequency, and IK tuning sliders">
+      <!-- 1. GAIT FREQUENCY & HEIGHT CONTROLLER -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Gait Frequency &amp; Height</h2>
+          <span id="hz-regime-note" class="pill mono">2.00 Hz · Trot</span>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="rng-hz">Gait Frequency (Crawl &lt; 0.80 &le; Trot)</label>
+            <span id="val-hz" class="mono-val">2.00 Hz</span>
+          </div>
+          <input id="rng-hz" type="range" min="0.60" max="2.00" step="0.05" value="2.00">
+          <div class="chip-row" role="group" aria-label="Gait frequency presets">
+            <button type="button" class="btn chip" data-hz="0.60">0.60 Crawl</button>
+            <button type="button" class="btn chip" data-hz="1.10">1.10 Tiptoe</button>
+            <button type="button" class="btn chip" data-hz="1.50">1.50 Mild</button>
+            <button type="button" class="btn chip" data-hz="2.00">2.00 Max</button>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="rng-z">Chassis Height (`cmd_z`)</label>
+            <span id="val-z" class="mono-val">+0.00 (58.5 mm)</span>
+          </div>
+          <input id="rng-z" type="range" min="-1.00" max="1.00" step="0.05" value="0.00">
+          <div class="chip-row" role="group" aria-label="Chassis height presets">
+            <button type="button" class="btn chip" data-z="-1.00">Sit (-1)</button>
+            <button type="button" class="btn chip" data-z="-0.55">Low (-0.55)</button>
+            <button type="button" class="btn chip" data-z="0.00">Stand (0)</button>
+            <button type="button" class="btn chip" data-z="0.65">High (+0.65)</button>
+            <button type="button" class="btn chip" data-z="1.00">Tall (+1)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="sel-preset">Jump to 17-Subtrial Benchmark Preset</label>
+          <select id="sel-preset">
+            <option value="manual">Manual Slider Control</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- 2. LINEAR & ANGULAR VELOCITY COMMAND SLIDERS -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Direction &amp; Speed Sliders</h2>
+          <button id="btn-zero-cmd" type="button" class="btn small ghost">Zero (Hold)</button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="rng-vx">Forward / Backward (`cmd_vx`)</label>
+            <span id="val-vx" class="mono-val">+1.00</span>
+          </div>
+          <input id="rng-vx" type="range" min="-1.00" max="1.00" step="0.05" value="1.00">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="rng-vy">Strafe Left (+) / Right (-) (`cmd_vy`)</label>
+            <span id="val-vy" class="mono-val">+0.00</span>
+          </div>
+          <input id="rng-vy" type="range" min="-1.00" max="1.00" step="0.05" value="0.00">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="rng-yaw">Angular Spin CCW (+) / CW (-) (`cmd_yaw`)</label>
+            <span id="val-yaw" class="mono-val">+0.00</span>
+          </div>
+          <input id="rng-yaw" type="range" min="-1.00" max="1.00" step="0.05" value="0.00">
+        </div>
+
+        <div class="dpad-grid" role="group" aria-label="Quick horizontal direction buttons">
+          <button type="button" class="btn dpad" data-vx="1" data-vy="1" data-yaw="0">↖ Fwd-L</button>
+          <button type="button" class="btn dpad" data-vx="1" data-vy="0" data-yaw="0">↑ Fwd</button>
+          <button type="button" class="btn dpad" data-vx="1" data-vy="-1" data-yaw="0">↗ Fwd-R</button>
+          <button type="button" class="btn dpad" data-vx="0" data-vy="1" data-yaw="0">← Left</button>
+          <button type="button" class="btn dpad stop-key" data-vx="0" data-vy="0" data-yaw="0">■ Stand</button>
+          <button type="button" class="btn dpad" data-vx="0" data-vy="-1" data-yaw="0">Right →</button>
+          <button type="button" class="btn dpad" data-vx="-1" data-vy="1" data-yaw="0">↙ Bwd-L</button>
+          <button type="button" class="btn dpad" data-vx="-1" data-vy="0" data-yaw="0">↓ Bwd</button>
+          <button type="button" class="btn dpad" data-vx="-1" data-vy="-1" data-yaw="0">↘ Bwd-R</button>
+        </div>
+
+        <div class="chip-row" role="group" aria-label="Quick yaw buttons">
+          <button type="button" class="btn chip" data-set-yaw="1.0">↺ Spin CCW</button>
+          <button type="button" class="btn chip" data-set-yaw="0.0">Straight</button>
+          <button type="button" class="btn chip" data-set-yaw="-1.0">↻ Spin CW</button>
+        </div>
+
+        <label class="inline-check" for="chk-discrete">
+          <input id="chk-discrete" type="checkbox">
+          <span>Snap Commands to Discrete {-1, 0, +1}</span>
+        </label>
+      </section>
+
+      <section class="card" aria-label="Gamepad Adapter">
+        <div class="card-head">
+          <h2>Gamepad Adapter</h2>
+          <span id="gp-status" class="pill mono">No gamepad</span>
+        </div>
+        <div class="btn-row">
+          <select id="sel-gamepad" aria-label="Select connected gamepad">
+            <option value="">No gamepad detected</option>
+          </select>
+          <button id="btn-gp-cal" type="button" class="btn-soft">Calibrate</button>
+        </div>
+        <label class="inline-check" for="chk-gp-enable">
+          <input id="chk-gp-enable" type="checkbox" checked>
+          <span>Drive with Gamepad (zeros on disconnect)</span>
+        </label>
+        <div class="gp-map-grid">
+          <div class="gp-axis-row">
+            <span>Forward vx</span>
+            <select id="sel-gp-ax-vx" aria-label="Gamepad axis for forward vx">
+              <option value="0">Axis 0</option>
+              <option value="1" selected>Axis 1</option>
+              <option value="2">Axis 2</option>
+              <option value="3">Axis 3</option>
+            </select>
+            <label class="gp-inv"><input id="chk-gp-inv-vx" type="checkbox" checked>Inv</label>
+          </div>
+          <div class="gp-axis-row">
+            <span>Lateral vy</span>
+            <select id="sel-gp-ax-vy" aria-label="Gamepad axis for lateral vy">
+              <option value="0" selected>Axis 0</option>
+              <option value="1">Axis 1</option>
+              <option value="2">Axis 2</option>
+              <option value="3">Axis 3</option>
+            </select>
+            <label class="gp-inv"><input id="chk-gp-inv-vy" type="checkbox" checked>Inv</label>
+          </div>
+          <div class="gp-axis-row">
+            <span>Yaw ωz</span>
+            <select id="sel-gp-ax-yaw" aria-label="Gamepad axis for yaw">
+              <option value="0">Axis 0</option>
+              <option value="1">Axis 1</option>
+              <option value="2" selected>Axis 2</option>
+              <option value="3">Axis 3</option>
+            </select>
+            <label class="gp-inv"><input id="chk-gp-inv-yaw" type="checkbox" checked>Inv</label>
+          </div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head">
+            <label for="rng-gp-dz">Stick Deadzone</label>
+            <span id="lbl-gp-dz" class="mono">0.08</span>
+          </div>
+          <input id="rng-gp-dz" type="range" min="0.00" max="0.30" step="0.01" value="0.08" aria-valuetext="0.08 deadzone">
+        </div>
+        <small id="gp-live" class="sub-val">axes: idle</small>
+      </section>
+
+      <!-- 3. FULL TRAJECTORY, BALANCE & PLAYBACK SLIDERS -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Gait &amp; IMU Tuning Sliders</h2>
+          <button id="btn-reset-tune" type="button" class="btn small ghost">Reset Ideal</button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="rng-lift">Foot Swing Lift Scale</label>
+            <span id="val-lift" class="mono-val">1.00x</span>
+          </div>
+          <input id="rng-lift" type="range" min="0.40" max="1.80" step="0.05" value="1.00">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="rng-stride">Horizontal Stride Scale</label>
+            <span id="val-stride" class="mono-val">1.00x</span>
+          </div>
+          <input id="rng-stride" type="range" min="0.40" max="1.80" step="0.05" value="1.00">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="rng-duty">Swing Duty Override (0 = Auto)</label>
+            <span id="val-duty" class="mono-val">Auto</span>
+          </div>
+          <input id="rng-duty" type="range" min="0.00" max="0.65" step="0.02" value="0.00">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="rng-width">Stance Width Scale</label>
+            <span id="val-width" class="mono-val">1.00x</span>
+          </div>
+          <input id="rng-width" type="range" min="0.75" max="1.30" step="0.02" value="1.00">
+        </div>
+
+        <div class="grid-2">
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="rng-bx">CoM X (mm)</label>
+              <span id="val-bx" class="mono-val">+0.0</span>
+            </div>
+            <input id="rng-bx" type="range" min="-20" max="20" step="0.5" value="0">
+          </div>
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="rng-by">CoM Y (mm)</label>
+              <span id="val-by" class="mono-val">+0.0</span>
+            </div>
+            <input id="rng-by" type="range" min="-20" max="20" step="0.5" value="0">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="rng-roll-trim">Roll Trim (°)</label>
+              <span id="val-roll-trim" class="mono-val">+0.0°</span>
+            </div>
+            <input id="rng-roll-trim" type="range" min="-10" max="10" step="0.5" value="0">
+          </div>
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="rng-pitch-trim">Pitch Trim (°)</label>
+              <span id="val-pitch-trim" class="mono-val">+0.0°</span>
+            </div>
+            <input id="rng-pitch-trim" type="range" min="-10" max="10" step="0.5" value="0">
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="rng-imu">IMU Stabilizer Gain</label>
+            <span id="val-imu" class="mono-val">1.00x</span>
+          </div>
+          <input id="rng-imu" type="range" min="0.00" max="2.00" step="0.05" value="1.00">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="rng-speed">Playback Time Speed</label>
+            <span id="val-speed" class="mono-val">1.00x</span>
+          </div>
+          <input id="rng-speed" type="range" min="0.25" max="1.50" step="0.05" value="1.00">
+        </div>
+      </section>
+
+      <!-- 4. IMU STRESS / PUSH TEST -->
+      <section class="card">
+        <div class="card-head">
+          <h2>IMU Push &amp; Recovery Test</h2>
+          <span id="bump-pill" class="pill muted">Ready</span>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn ghost small bump-btn" data-bump="roll_pos">Tilt Roll +</button>
+          <button type="button" class="btn ghost small bump-btn" data-bump="roll_neg">Tilt Roll -</button>
+          <button type="button" class="btn ghost small bump-btn" data-bump="pitch_pos">Tilt Nose ↓</button>
+          <button type="button" class="btn ghost small bump-btn" data-bump="pitch_neg">Tilt Nose ↑</button>
+          <button type="button" class="btn ghost small bump-btn" data-bump="yaw_pos">Twist CCW</button>
+          <button type="button" class="btn ghost small bump-btn" data-bump="yaw_neg">Twist CW</button>
+        </div>
+        <label class="inline-check" for="chk-auto-bump">
+          <input id="chk-auto-bump" type="checkbox">
+          <span>Auto-Bump Every 2.8s</span>
+        </label>
+      </section>
+    </aside>
+
+    <!-- RIGHT STAGE: 3D MUJOCO VIEW + LIVE LINEAR/ANGULAR SPEED TELEMETRY -->
+    <section class="stage-col" aria-label="Live 3D MuJoCo simulation and speed telemetry">
+      <article class="card viewport-card">
+        <div class="toolbar-row">
+          <div class="btn-row">
+            <span id="fps-pill" class="pill mono">0.0 FPS</span>
+            <span id="rew-pill" class="pill mono">Step +0.00 | Ep +0.0</span>
+            <span id="pos-pill" class="pill mono">pos (0.00, 0.00) m</span>
+          </div>
+          <div class="btn-row">
+            <label class="inline-check" for="chk-follow">
+              <input id="chk-follow" type="checkbox" checked>
+              <span>Follow Robot</span>
+            </label>
+            <label class="inline-check" for="chk-shadows">
+              <input id="chk-shadows" type="checkbox">
+              <span>Shadows</span>
+            </label>
+            <label class="inline-check" for="chk-kbd">
+              <input id="chk-kbd" type="checkbox">
+              <span>WASD Keys</span>
+            </label>
+            <button id="btn-cam-reset" type="button" class="btn small ghost">Reset Cam</button>
+          </div>
+        </div>
+
+        <div id="sim-viewport" class="sim-viewport">
+          <img id="sim-stream" src="/sim_snapshot.jpg" alt="Live 3D MuJoCo Quadruped Simulation" width="860" height="510" fetchpriority="high" draggable="false">
+        </div>
+        <p class="hint-line">Mouse: Drag = Orbit · Right-Drag / Shift+Drag = Pan · Scroll = Zoom · Keyboard (check WASD Keys): <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>←</kbd><kbd>→</kbd> yaw, <kbd>Q</kbd>/<kbd>E</kbd> height, <kbd>[</kbd>/<kbd>]</kbd> Hz</p>
+      </article>
+
+      <!-- SPEED & ANGULAR SPEED DASHBOARD -->
+      <div class="telemetry-row">
+        <article class="card">
+          <div class="card-head">
+            <h2>Linear Speed &amp; Angular Speed</h2>
+            <span id="phase-pill" class="pill mono">phase 0.00</span>
+          </div>
+          <div class="metric-tiles">
+            <div class="tile highlight">
+              <span>Forward Speed (vx)</span>
+              <strong id="m-vx">+0.0 cm/s</strong>
+              <small id="m-tvx" class="sub-val">target +0.0 cm/s (+0.000 m/s)</small>
+            </div>
+            <div class="tile highlight">
+              <span>Lateral Speed (vy)</span>
+              <strong id="m-vy">+0.0 cm/s</strong>
+              <small id="m-tvy" class="sub-val">target +0.0 cm/s (+0.000 m/s)</small>
+            </div>
+            <div class="tile highlight">
+              <span>Total Linear Speed |v|</span>
+              <strong id="m-spd">0.0 cm/s</strong>
+              <small id="m-spd-cm" class="sub-val">target 0.0 cm/s (0.000 m/s)</small>
+            </div>
+            <div class="tile highlight-amber">
+              <span>Angular Speed (ωz Yaw)</span>
+              <strong id="m-yr">+0.0 °/s</strong>
+              <small id="m-yr-deg" class="sub-val">target +0.0 °/s (+0.00 rad/s)</small>
+            </div>
+            <div class="tile">
+              <span>Roll / Pitch Rate (gx, gy)</span>
+              <strong id="m-rp-rate">0.0 / 0.0 °/s</strong>
+              <small id="m-rpy" class="sub-val">att 0.0° / 0.0° / 0°</small>
+            </div>
+            <div class="tile">
+              <span>Trunk Height (z)</span>
+              <strong id="m-z">58.5 mm</strong>
+              <small id="m-pos" class="sub-val">x=0.00m y=0.00m</small>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Live Speed &amp; Angular Rate Trace</h2>
+            <span class="pill muted">Emerald: vx · Blue: vy · Amber: ωz</span>
+          </div>
+          <div class="svg-wrap">
+            <svg id="speed-svg" viewBox="0 0 600 185" preserveAspectRatio="none" role="img" aria-labelledby="speed-svg-title">
+              <title id="speed-svg-title">Real-time forward velocity vx, lateral velocity vy, and angular yaw velocity</title>
+            </svg>
+          </div>
+          <div class="feet-bars" aria-label="Per-leg clearance, swing peak in 10 to 25 mm band with 20 mm target, loaded slip, and swing health">
+            <div class="feet-legend mono">
+              <span>Leg</span>
+              <span>Current / Last Swing Peak (10–25 mm band, 20 mm target)</span>
+              <span>Slip / Status</span>
+            </div>
+            <div class="foot-row">
+              <strong>FL</strong>
+              <div class="foot-telemetry">
+                <div class="foot-nums mono">
+                  <span id="cur-fl" class="cur-badge planted">Planted (0.0 mm)</span>
+                  <span id="peak-fl" class="peak-readout">peak -- mm</span>
+                </div>
+                <div class="band-track"><div class="band-zone"></div><div class="band-target" title="20 mm target"></div><div id="bar-fl" class="band-fill"></div></div>
+              </div>
+              <div class="foot-side mono">
+                <span id="slip-fl">0.0 mm/st</span>
+                <span id="miss-fl" class="miss-badge ok">OK</span>
+              </div>
+            </div>
+            <div class="foot-row">
+              <strong>FR</strong>
+              <div class="foot-telemetry">
+                <div class="foot-nums mono">
+                  <span id="cur-fr" class="cur-badge planted">Planted (0.0 mm)</span>
+                  <span id="peak-fr" class="peak-readout">peak -- mm</span>
+                </div>
+                <div class="band-track"><div class="band-zone"></div><div class="band-target" title="20 mm target"></div><div id="bar-fr" class="band-fill"></div></div>
+              </div>
+              <div class="foot-side mono">
+                <span id="slip-fr">0.0 mm/st</span>
+                <span id="miss-fr" class="miss-badge ok">OK</span>
+              </div>
+            </div>
+            <div class="foot-row">
+              <strong>RL</strong>
+              <div class="foot-telemetry">
+                <div class="foot-nums mono">
+                  <span id="cur-rl" class="cur-badge planted">Planted (0.0 mm)</span>
+                  <span id="peak-rl" class="peak-readout">peak -- mm</span>
+                </div>
+                <div class="band-track"><div class="band-zone"></div><div class="band-target" title="20 mm target"></div><div id="bar-rl" class="band-fill"></div></div>
+              </div>
+              <div class="foot-side mono">
+                <span id="slip-rl">0.0 mm/st</span>
+                <span id="miss-rl" class="miss-badge ok">OK</span>
+              </div>
+            </div>
+            <div class="foot-row">
+              <strong>RR</strong>
+              <div class="foot-telemetry">
+                <div class="foot-nums mono">
+                  <span id="cur-rr" class="cur-badge planted">Planted (0.0 mm)</span>
+                  <span id="peak-rr" class="peak-readout">peak -- mm</span>
+                </div>
+                <div class="band-track"><div class="band-zone"></div><div class="band-target" title="20 mm target"></div><div id="bar-rr" class="band-fill"></div></div>
+              </div>
+              <div class="foot-side mono">
+                <span id="slip-rr">0.0 mm/st</span>
+                <span id="miss-rr" class="miss-badge ok">OK</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>12 SG90 Servo Targets (Degrees 0°–180°)</h2>
+          <span class="pill muted">Hardware Clamped</span>
+        </div>
+        <div id="servo-grid" class="servo-strip"></div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
